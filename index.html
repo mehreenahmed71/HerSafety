@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HerSafety – Safety help for Pakistani women</title>
+<style>
+  :root{
+    --plum:#3b1f4a; --rose:#d6336c; --blush:#fdf1f5; --ink:#241a2b; --mist:#6b5b76; --line:#ead7e0; --ok:#1f7a5a;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:Georgia,"Noto Nastaliq Urdu",serif;background:var(--blush);color:var(--ink);line-height:1.55}
+  body[dir=rtl]{font-family:"Noto Nastaliq Urdu","Jameel Noori Nastaleeq",serif;line-height:2}
+  header{background:var(--plum);color:#fff;padding:22px 18px 26px}
+  .wrap{max-width:720px;margin:0 auto}
+  h1{margin:0 0 4px;font-size:1.9rem}
+  header p{margin:0;opacity:.85}
+  .lang{float:right;background:transparent;border:1px solid #fff8;color:#fff;border-radius:20px;padding:6px 14px;cursor:pointer;font:inherit;font-size:.9rem}
+  [dir=rtl] .lang{float:left}
+  main{padding:18px}
+  section{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:18px}
+  h2{margin:0 0 10px;font-size:1.25rem;color:var(--plum)}
+  .sos{width:100%;padding:22px;font:inherit;font-size:1.4rem;font-weight:bold;background:var(--rose);color:#fff;border:0;border-radius:14px;cursor:pointer}
+  .sos:focus-visible,button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #f7a;outline-offset:2px}
+  .hint{color:var(--mist);font-size:.92rem;margin:8px 0 0}
+  label{display:block;margin:10px 0 4px;font-size:.95rem}
+  input,select{width:100%;padding:11px;border:1px solid var(--line);border-radius:8px;font:inherit}
+  .row{display:flex;gap:8px;flex-wrap:wrap}
+  .btn{background:var(--plum);color:#fff;border:0;border-radius:8px;padding:10px 16px;font:inherit;cursor:pointer;margin-top:10px}
+  .btn.ghost{background:#fff;color:var(--plum);border:1px solid var(--plum)}
+  .num{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}
+  .num:last-child{border-bottom:0}
+  .num b{display:block}
+  .num small{color:var(--mist)}
+  .call{background:var(--ok);color:#fff;text-decoration:none;padding:9px 16px;border-radius:8px;white-space:nowrap}
+  .tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+  .tabs button{border:1px solid var(--line);background:#fff;border-radius:20px;padding:6px 14px;cursor:pointer;font:inherit;font-size:.9rem}
+  .tabs button.on{background:var(--plum);color:#fff}
+  ol,ul{padding-inline-start:22px;margin:6px 0}
+  li{margin:6px 0}
+  .check li{list-style:none;margin-inline-start:-22px}
+  .check input{width:auto;margin-inline-end:8px}
+  #msg{margin-top:10px;font-weight:bold;color:var(--ok)}
+  footer{text-align:center;color:var(--mist);font-size:.85rem;padding:10px 18px 30px}
+</style>
+</head>
+<body dir="ltr">
+<header><div class="wrap">
+  <button class="lang" id="langBtn" type="button">اردو</button>
+  <h1 data-k="title">HerSafety</h1>
+  <p data-k="tag">Quick help, safe steps and trusted contacts for women in Pakistan.</p>
+</div></header>
+
+<main class="wrap">
+
+  <section>
+    <h2 data-k="sosH">Emergency alert</h2>
+    <button class="sos" id="sosBtn" type="button" data-k="sosBtn">SOS – Send my location</button>
+    <p class="hint" data-k="sosHint">Opens WhatsApp with your live location, ready to send to your trusted contact. Save the contact below first.</p>
+    <div id="msg" role="status"></div>
+  </section>
+
+  <section>
+    <h2 data-k="contactH">My trusted contact</h2>
+    <label for="cName" data-k="cName">Name</label>
+    <input id="cName" autocomplete="off">
+    <label for="cPhone" data-k="cPhone">Phone with country code (e.g. 923001234567)</label>
+    <input id="cPhone" inputmode="numeric" autocomplete="off">
+    <button class="btn" id="saveBtn" type="button" data-k="save">Save contact</button>
+    <p class="hint" data-k="privacy">Saved only on this device. Nothing is sent to any server.</p>
+  </section>
+
+  <section>
+    <h2 data-k="numH">Emergency numbers (Pakistan)</h2>
+    <div id="numbers"></div>
+    <p class="hint" data-k="verify">Numbers can change. Always confirm on official sites.</p>
+  </section>
+
+  <section>
+    <h2 data-k="harassH">Report online harassment</h2>
+    <div class="tabs" id="tabs"></div>
+    <div id="tabBody"></div>
+  </section>
+
+  <section>
+    <h2 data-k="listH">Safety checklist</h2>
+    <ul class="check" id="checklist"></ul>
+  </section>
+
+</main>
+<footer data-k="foot">Built for InnovateHER Hackathon – Safety &amp; Accessibility track. HerSafety is a guide, not a replacement for emergency services.</footer>
+
+<script>
+const T = {
+ en:{title:"HerSafety",tag:"Quick help, safe steps and trusted contacts for women in Pakistan.",
+  sosH:"Emergency alert",sosBtn:"SOS – Send my location",
+  sosHint:"Opens WhatsApp with your live location, ready to send to your trusted contact. Save the contact below first.",
+  contactH:"My trusted contact",cName:"Name",cPhone:"Phone with country code (e.g. 923001234567)",save:"Save contact",
+  privacy:"Saved only on this device. Nothing is sent to any server.",
+  numH:"Emergency numbers (Pakistan)",verify:"Numbers can change. Always confirm on official sites.",
+  harassH:"Report online harassment",listH:"Safety checklist",
+  foot:"Built for InnovateHER Hackathon – Safety & Accessibility track. HerSafety is a guide, not a replacement for emergency services.",
+  call:"Call",saved:"Contact saved.",noContact:"Please save a trusted contact first.",
+  locating:"Getting your location…",noGeo:"Location not available. Opening WhatsApp without it.",
+  sosText:"EMERGENCY! I need help. My location: ",sosNoLoc:"EMERGENCY! I need help. Please call me now.",
+  numbers:[["Police","15","Any emergency"],["Rescue 1122","1122","Ambulance, fire, rescue"],["Edhi Foundation","115","Ambulance and aid"],
+   ["Women & Legal Helpline","1099","Ministry of Human Rights"],["Punjab Women Helpline","1043","Punjab only"],["FIA Cyber Crime","1991","Online harassment, blackmail"]],
+  tabs:{
+   "Steps":["Do not delete messages or accounts. Keep them as proof.","Take screenshots with date, time and username visible.","Block and report the account on the app (Instagram, WhatsApp, Facebook…).","Complain to FIA Cyber Crime: call 1991 or use the FIA/NR3C online complaint form.","Tell one trusted person. You are not alone and it is not your fault."],
+   "Evidence":["Screenshots of messages, profile and links","Phone number or username of the person","Dates and times","Any threats or demands, saved as they are"],
+   "Privacy":["Make accounts private and turn on two-step login","Remove location from photos before posting","Never share OTP codes or passwords","Do not accept unknown friend requests"]},
+  checklist:["Share my live location with a trusted person when travelling","Keep emergency numbers saved on my phone","Keep phone charged before going out","Tell someone where I am going and when I will return","Use two-step login on my social accounts","Know the nearest police station and safe place on my route"]},
+ ur:{title:"ہر سیفٹی",tag:"پاکستانی خواتین کے لیے فوری مدد، محفوظ اقدامات اور قابلِ اعتماد رابطے۔",
+  sosH:"ہنگامی الرٹ",sosBtn:"ایس او ایس – میری لوکیشن بھیجیں",
+  sosHint:"واٹس ایپ کھلے گا جس میں آپ کی لوکیشن تیار ہو گی۔ پہلے نیچے رابطہ محفوظ کریں۔",
+  contactH:"میرا قابلِ اعتماد رابطہ",cName:"نام",cPhone:"فون نمبر ملک کوڈ کے ساتھ (مثلاً 923001234567)",save:"رابطہ محفوظ کریں",
+  privacy:"صرف اسی فون میں محفوظ ہوتا ہے۔ کچھ بھی سرور پر نہیں جاتا۔",
+  numH:"ہنگامی نمبر (پاکستان)",verify:"نمبر بدل سکتے ہیں۔ سرکاری ویب سائٹ سے تصدیق کریں۔",
+  harassH:"آن لائن ہراسانی کی رپورٹ",listH:"حفاظتی چیک لسٹ",
+  foot:"انوویٹ ہر ہیکاتھون – سیفٹی اینڈ ایکسیسبیلٹی ٹریک کے لیے بنایا گیا۔ ہر سیفٹی ایک رہنما ہے، ہنگامی خدمات کا متبادل نہیں۔",
+  call:"کال",saved:"رابطہ محفوظ ہو گیا۔",noContact:"پہلے قابلِ اعتماد رابطہ محفوظ کریں۔",
+  locating:"لوکیشن حاصل کی جا رہی ہے…",noGeo:"لوکیشن دستیاب نہیں۔ بغیر لوکیشن کے واٹس ایپ کھل رہا ہے۔",
+  sosText:"ایمرجنسی! مجھے مدد چاہیے۔ میری لوکیشن: ",sosNoLoc:"ایمرجنسی! مجھے مدد چاہیے۔ فوراً کال کریں۔",
+  numbers:[["پولیس","15","ہر ہنگامی صورت"],["ریسکیو 1122","1122","ایمبولینس، آگ، ریسکیو"],["ایدھی فاؤنڈیشن","115","ایمبولینس اور امداد"],
+   ["خواتین و قانونی ہیلپ لائن","1099","وزارتِ انسانی حقوق"],["پنجاب ویمن ہیلپ لائن","1043","صرف پنجاب"],["ایف آئی اے سائبر کرائم","1991","آن لائن ہراسانی، بلیک میلنگ"]],
+  tabs:{
+   "اقدامات":["پیغامات یا اکاؤنٹ ڈیلیٹ نہ کریں، یہ ثبوت ہیں۔","تاریخ، وقت اور یوزر نیم نظر آتے ہوئے اسکرین شاٹ لیں۔","ایپ پر اکاؤنٹ بلاک اور رپورٹ کریں۔","ایف آئی اے سائبر کرائم کو 1991 پر کال کریں یا آن لائن شکایت درج کریں۔","کسی ایک قابلِ اعتماد شخص کو بتائیں۔ آپ اکیلی نہیں ہیں اور اس میں آپ کا قصور نہیں۔"],
+   "ثبوت":["پیغامات، پروفائل اور لنکس کے اسکرین شاٹ","اس شخص کا نمبر یا یوزر نیم","تاریخیں اور اوقات","دھمکیاں یا مطالبات جوں کے توں محفوظ رکھیں"],
+   "پرائیویسی":["اکاؤنٹ پرائیویٹ کریں اور ٹو اسٹیپ لاگ اِن آن کریں","تصویر پوسٹ کرنے سے پہلے لوکیشن ہٹا دیں","او ٹی پی یا پاس ورڈ کسی کو نہ دیں","نامعلوم فرینڈ ریکویسٹ قبول نہ کریں"]},
+  checklist:["سفر میں قابلِ اعتماد شخص کے ساتھ لائیو لوکیشن شیئر کریں","ہنگامی نمبر فون میں محفوظ رکھیں","باہر جانے سے پہلے فون چارج کریں","کسی کو بتائیں کہ کہاں جا رہی ہیں اور کب واپس آئیں گی","سوشل اکاؤنٹس پر ٹو اسٹیپ لاگ اِن استعمال کریں","راستے میں قریبی تھانہ اور محفوظ جگہ معلوم رکھیں"]}
+};
+
+let lang = "en";
+const $ = id => document.getElementById(id);
+const store = {
+  get(k){ try{ return localStorage.getItem(k) || ""; }catch(e){ return ""; } },
+  set(k,v){ try{ localStorage.setItem(k,v); }catch(e){} }
+};
+
+function render(){
+  const t = T[lang];
+  document.documentElement.lang = lang;
+  document.body.dir = lang === "ur" ? "rtl" : "ltr";
+  $("langBtn").textContent = lang === "ur" ? "English" : "اردو";
+  document.querySelectorAll("[data-k]").forEach(el => { el.textContent = t[el.dataset.k]; });
+
+  $("numbers").innerHTML = t.numbers.map(n =>
+    `<div class="num"><div><b>${n[0]} – ${n[1]}</b><small>${n[2]}</small></div><a class="call" href="tel:${n[1]}">${t.call}</a></div>`).join("");
+
+  const names = Object.keys(t.tabs);
+  $("tabs").innerHTML = names.map((n,i)=>`<button type="button" data-i="${i}" class="${i===0?'on':''}">${n}</button>`).join("");
+  const show = i => {
+    $("tabBody").innerHTML = (i===0?"<ol>":"<ul>") + t.tabs[names[i]].map(s=>`<li>${s}</li>`).join("") + (i===0?"</ol>":"</ul>");
+    document.querySelectorAll("#tabs button").forEach((b,j)=>b.classList.toggle("on",j===i));
+  };
+  document.querySelectorAll("#tabs button").forEach(b => b.onclick = () => show(+b.dataset.i));
+  show(0);
+
+  const done = JSON.parse(store.get("checks") || "{}");
+  $("checklist").innerHTML = t.checklist.map((c,i)=>
+    `<li><label><input type="checkbox" data-i="${i}" ${done[i]?"checked":""}>${c}</label></li>`).join("");
+  document.querySelectorAll("#checklist input").forEach(cb => cb.onchange = () => {
+    const d = JSON.parse(store.get("checks") || "{}"); d[cb.dataset.i] = cb.checked; store.set("checks", JSON.stringify(d));
+  });
+
+  $("cName").value = store.get("cName");
+  $("cPhone").value = store.get("cPhone");
+}
+
+$("langBtn").onclick = () => { lang = lang === "en" ? "ur" : "en"; render(); };
+
+$("saveBtn").onclick = () => {
+  store.set("cName", $("cName").value.trim());
+  store.set("cPhone", $("cPhone").value.replace(/\D/g,""));
+  $("msg").textContent = T[lang].saved;
+};
+
+function openWhatsApp(text){
+  const phone = store.get("cPhone");
+  window.open(`https://wa.me/${phone}?text=${encodeURIComponent(text)}`, "_blank");
+}
+
+$("sosBtn").onclick = () => {
+  const t = T[lang];
+  if(!store.get("cPhone")){ $("msg").textContent = t.noContact; return; }
+  $("msg").textContent = t.locating;
+  if(!navigator.geolocation){ $("msg").textContent = t.noGeo; openWhatsApp(t.sosNoLoc); return; }
+  navigator.geolocation.getCurrentPosition(
+    p => openWhatsApp(t.sosText + `https://maps.google.com/?q=${p.coords.latitude},${p.coords.longitude}`),
+    () => { $("msg").textContent = t.noGeo; openWhatsApp(t.sosNoLoc); },
+    {enableHighAccuracy:true, timeout:10000}
+  );
+};
+
+render();
+</script>
+</body>
+</html>
